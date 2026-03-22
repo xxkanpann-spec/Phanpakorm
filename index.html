@@ -1,0 +1,371 @@
+import React, { useState, useEffect } from "react";
+
+export default function App() {
+  const USERNAME = "admin.bk";
+  const PASSWORD = "BK100ROYPOL";
+
+  const createItems = () =>
+    Array.from({ length: 50 }, (_, i) => ({
+      id: i + 1,
+      name: "",
+      total: 0,
+      image: ""
+    }));
+
+  const [items, setItems] = useState(() => {
+    const saved = localStorage.getItem("tools");
+    return saved ? JSON.parse(saved) : createItems();
+  });
+  const [tempItems, setTempItems] = useState(items);
+  const [page, setPage] = useState("home");
+  const [auth, setAuth] = useState(false);
+  const [user, setUser] = useState("");
+  const [pass, setPass] = useState("");
+  const [currentItem, setCurrentItem] = useState(null);
+  const [showImage, setShowImage] = useState(false);
+
+  useEffect(() => {
+    setTempItems(items);
+  }, [items]);
+
+  useEffect(() => {
+    localStorage.setItem("tools", JSON.stringify(items));
+  }, [items]);
+
+  const login = () => {
+    if (user === USERNAME && pass === PASSWORD) {
+      setAuth(true);
+    } else {
+      alert("รหัสไม่ถูกต้อง");
+    }
+  };
+
+  const updateTemp = (i, field, value) => {
+    const data = [...tempItems];
+    data[i][field] = field === "name" ? value : Number(value) || 0;
+    setTempItems(data);
+
+    const real = [...items];
+    real[i][field] = data[i][field];
+    setItems(real);
+
+    if (currentItem && currentItem.id === data[i].id) {
+      setCurrentItem({ ...data[i] });
+    }
+  };
+
+  const uploadImage = (i, file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const size = 140;
+        canvas.width = size;
+        canvas.height = size;
+
+        const scale = Math.min(size / img.width, size / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const x = (size - w) / 2;
+        const y = (size - h) / 2;
+
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, x, y, w, h);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+
+        const temp = [...tempItems];
+        temp[i].image = dataUrl;
+        setTempItems(temp);
+
+        const real = [...items];
+        real[i].image = dataUrl;
+        setItems(real);
+      };
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const totalAll = items.reduce((sum, i) => sum + i.total, 0);
+
+  const openDetail = (item) => {
+    setCurrentItem({ ...item });
+    setPage("detail");
+  };
+
+  // --- STYLES ---
+  const header = {
+    padding: 15,
+    textAlign: "center",
+    fontSize: 24,
+    fontWeight: "bold",
+    background: "#4caf50",
+    color: "#fff"
+  };
+  const homeBox = { textAlign: "center", paddingTop: 50 };
+  const btnHome = {
+    padding: "15px 25px",
+    margin: 10,
+    fontSize: 18,
+    cursor: "pointer",
+    borderRadius: 10
+  };
+  const searchBox = {
+    width: "100%",
+    padding: 12,
+    borderRadius: 10,
+    fontSize: 16,
+    marginBottom: 15
+  };
+  const grid = {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, 1fr)",
+    gap: 15,
+    padding: 10
+  };
+  const card = {
+    padding: 15,
+    borderRadius: 12,
+    background: "#fff",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+    cursor: "pointer",
+    textAlign: "center",
+    transition: "transform 0.15s, box-shadow 0.15s"
+  };
+  const imageWrap = {
+    width: "100%",
+    height: 120,
+    borderRadius: 10,
+    overflow: "hidden",
+    background: "#eee",
+    marginBottom: 10
+  };
+  const image = { width: "100%", height: "100%", objectFit: "cover" };
+  const noImage = {
+    width: "100%",
+    height: "100%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "#999",
+    fontSize: 14
+  };
+  const btnPrimary = {
+    padding: "10px 20px",
+    margin: "5px",
+    border: "none",
+    borderRadius: 10,
+    background: "#4caf50",
+    color: "#fff",
+    fontSize: 16,
+    cursor: "pointer"
+  };
+  const btnDark = {
+    padding: "10px 20px",
+    margin: "5px",
+    border: "none",
+    borderRadius: 10,
+    background: "#607d8b",
+    color: "#fff",
+    fontSize: 16,
+    cursor: "pointer"
+  };
+  const input = {
+    padding: 10,
+    margin: "5px 0",
+    borderRadius: 8,
+    border: "1px solid #ccc",
+    width: "100%"
+  };
+  const preview = {
+    width: 100,
+    height: 100,
+    objectFit: "cover",
+    borderRadius: 10,
+    marginTop: 5
+  };
+
+  const menu = {
+    position: "fixed",
+    bottom: 0,
+    width: "100%",
+    display: "flex",
+    justifyContent: "space-around",
+    background: "#fff",
+    padding: "15px 10px",
+    boxShadow: "0 -3px 10px rgba(0,0,0,0.15)",
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15
+  };
+
+  const menuBtn = {
+    flex: 1,
+    margin: "0 5px",
+    padding: "14px 0",
+    fontSize: 16,
+    borderRadius: 12,
+    border: "none",
+    background: "#4caf50",
+    color: "#fff",
+    fontWeight: "bold",
+    cursor: "pointer"
+  };
+
+  const editCard = {
+    padding: 10,
+    margin: 10,
+    borderRadius: 10,
+    background: "#fff",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
+  };
+
+  const getStatus = (num) => {
+    if (num <= 0) return { text: "หมด", color: "#c62828" };
+    if (num <= 5) return { text: "ใกล้หมด", color: "#f9a825" };
+    return { text: "ปกติ", color: "#2e7d32" };
+  };
+
+  const getStatusColor = (num) => {
+    if (num <= 0) return "#ffebee";
+    if (num <= 5) return "#fff8e1";
+    return "#e8f5e9";
+  };
+
+  return (
+    <div style={{ fontFamily: "sans-serif", background: "#f1f8f4", minHeight: "100vh" }}>
+      <div style={header}>ระบบคลังอุปกรณ์ หน่วย ร้อย.พล.สร.รพ.ค่ายจิรประวัติ</div>
+
+      {/* HOME */}
+      {page === "home" && (
+        <div style={homeBox}>
+          <h1>คลังอุปกรณ์ กองร้อย</h1>
+          <button onClick={() => setPage("view")} style={btnHome}> ดูอุปกรณ์</button>
+          <button onClick={() => setPage("edit")} style={btnHome}>️ จัดการ</button>
+        </div>
+      )}
+
+      {/* VIEW */}
+      {page === "view" && (
+        <div style={{ paddingBottom: 80 }}>
+          <div style={{ padding: 10 }}>  รายการทั้งหมด: {totalAll}</div>
+          <div style={grid}>
+            {items.map((item, i) => {
+              const status = getStatus(item.total);
+              return (
+                <div key={i} style={{ ...card, background: getStatusColor(item.total) }} onClick={() => openDetail(item)}>
+                  <div style={imageWrap}>
+                    {item.image ? <img src={item.image} style={image} /> : <div style={noImage}>ไม่มีรูป</div>}
+                  </div>
+                  <b>{item.name || `รายการ ${item.id}`}</b>
+                  <div>จำนวน: {item.total}</div>
+                  <div style={{
+                    marginTop: 5,
+                    padding: "3px 8px",
+                    borderRadius: 8,
+                    background: status.color,
+                    color: "#fff",
+                    fontSize: 12,
+                    display: "inline-block"
+                  }}>
+                    {status.text}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* DETAIL */}
+      {page === "detail" && currentItem && (
+        <div style={{ padding: 15 }}>
+          <h2>รายละเอียดรายการ {currentItem.id}</h2>
+          <div><b>ชื่ออุปกรณ์:</b> {currentItem.name || "-"}</div>
+          <div><b>จำนวน:</b> {currentItem.total}</div>
+
+          {currentItem.image && (
+            <>
+              <img src={currentItem.image} style={{ ...preview, cursor: "pointer" }} onClick={() => setShowImage(true)} />
+              {showImage && (
+                <div onClick={() => setShowImage(false)} style={{
+                  position: "fixed", top: 0, left: 0, width: "100%", height: "100%",
+                  background: "rgba(0,0,0,0.85)", display: "flex",
+                  alignItems: "center", justifyContent: "center", zIndex: 9999
+                }}>
+                  <img src={currentItem.image} style={{ maxWidth: "90%", maxHeight: "90%", borderRadius: 12 }} />
+                </div>
+              )}
+            </>
+          )}
+
+          <button onClick={() => setPage("view")} style={btnPrimary}>  👈 กลับ</button>
+        </div>
+      )}
+
+      {/* LOGIN */}
+      {page === "edit" && !auth && (
+        <div style={{ padding: 20 }}>
+          <input placeholder="username" onChange={(e) => setUser(e.target.value)} style={input} />
+          <input type="password" placeholder="password" onChange={(e) => setPass(e.target.value)} style={input} />
+          <button onClick={login} style={btnPrimary}>เข้าใช้งาน</button>
+        </div>
+      )}
+
+      {/* EDIT */}
+      {page === "edit" && auth && (
+        <div style={{ paddingBottom: 80 }}>
+          <div style={{ padding: 10 }}>
+            <button onClick={() => { setItems(tempItems); alert("บันทึกทั้งหมดแล้ว"); }} style={btnPrimary}>
+              💾 บันทึกทั้งหมด
+            </button>
+            <button onClick={() => {
+              const cleared = createItems();
+              setTempItems(cleared);
+              setItems(cleared);
+            }} style={btnDark}>
+                ล้างทั้งหมด
+            </button>
+          </div>
+
+          {tempItems.map((item, i) => (
+            <div key={i} style={editCard}>
+              <b>รายการ {item.id}</b>
+
+              <input
+                placeholder="ชื่ออุปกรณ์"
+                value={item.name}
+                onChange={(e) => updateTemp(i, "name", e.target.value)}
+                style={input}
+              />
+
+              <input type="file" onChange={(e) => uploadImage(i, e.target.files[0])} />
+
+              {item.image && <img src={item.image} style={preview} />}
+
+              <input
+                type="number"
+                value={item.total}
+                onChange={(e) => updateTemp(i, "total", e.target.value)}
+                style={input}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* MENU */}
+      {page !== "home" && (
+        <div style={menu}>
+          <button style={menuBtn} onClick={() => setPage("home")}>🏠 หน้าแรก</button>
+          <button style={menuBtn} onClick={() => setPage("view")}>📦 อุปกรณ์</button>
+          <button style={menuBtn} onClick={() => setPage("edit")}>⚙️ จัดการ</button>
+        </div>
+      )}
+    </div>
+  );
+}
